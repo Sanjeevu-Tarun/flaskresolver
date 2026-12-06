@@ -37,8 +37,11 @@ RUN dpkg -i /libgl1-mesa-dri.deb \
     && rm -f /usr/lib/x86_64-linux-gnu/mfx/* \
     # Create flaresolverr user
     && useradd --home-dir /app --shell /bin/sh flaresolverr \
-    && mv /usr/bin/chromedriver chromedriver \
-    && chown -R flaresolverr:flaresolverr . \
+    # Copy the REAL chromedriver binary (follow symlinks) so the non-root user can patch it
+    && cp -L /usr/bin/chromedriver /app/chromedriver \
+    && rm -f /usr/bin/chromedriver \
+    && chmod 755 /app/chromedriver \
+    && chown -R flaresolverr:flaresolverr /app \
     # Create config dir
     && mkdir /config \
     && chown flaresolverr:flaresolverr /config
